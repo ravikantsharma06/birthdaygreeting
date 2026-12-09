@@ -107,18 +107,42 @@ h1 {
 </main>
 <script>
 
-const targetDate = new Date("2027-01-05T12:00:00+00:00").getTime();
+
+// COUNTDOWN DATE AND TIME
+const targetDate = new Date("2027-01-05T00:00:00+05:30").getTime();
 
 let surpriseStarted = false;
 
+// PHOTO AND VIDEO FILES
+const surprises = [
+  { type: "photo", src: "surprise.jpg" },
+  { type: "video", src: "surprise.mp4" },
+  { type: "video", src: "surprise1.mp4" }
+];
+
+let currentIndex = 0;
+
+
+// COUNTDOWN FUNCTION
 function updateCountdown() {
+
   const distance = targetDate - Date.now();
 
   if (distance <= 0) {
+
     if (surpriseStarted) return;
+
     surpriseStarted = true;
 
-    showPhoto();
+    // REMOVE OLD BACKGROUND
+    document.body.style.background = "#000";
+
+    const screen = document.querySelector(".screen");
+
+    screen.style.background = "#000";
+    screen.style.backgroundImage = "none";
+
+    showNext();
     return;
   }
 
@@ -129,46 +153,131 @@ function updateCountdown() {
 
   document.getElementById("days").textContent =
     String(days).padStart(2, "0");
+
   document.getElementById("hours").textContent =
     String(hours).padStart(2, "0");
+
   document.getElementById("minutes").textContent =
     String(minutes).padStart(2, "0");
+
   document.getElementById("seconds").textContent =
     String(seconds).padStart(2, "0");
 }
 
-function showPhoto() {
-  document.querySelector(".screen").innerHTML = `
-    <img src="surprise.jpg"
-      style="width:95%; max-height:85vh;
-      object-fit:contain; border-radius:20px;">
-  `;
 
-  setTimeout(showVideo, 5000);
+// PHOTO AND VIDEO INFINITE LOOP
+function showNext() {
+
+  const item = surprises[currentIndex];
+
+  const screen = document.querySelector(".screen");
+
+  // Move to next item
+  currentIndex = (currentIndex + 1) % surprises.length;
+
+
+  // SHOW PHOTO
+  if (item.type === "photo") {
+
+    screen.innerHTML = `
+      <div style="
+        width:100%;
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#000;
+      ">
+
+        <img src="./${item.src}"
+          style="
+            width:95%;
+            max-width:1200px;
+            max-height:90vh;
+            object-fit:contain;
+            border-radius:20px;
+          "
+          onerror="this.alt='Photo file not found';">
+
+      </div>
+    `;
+
+    // PHOTO SHOW FOR 5 SECONDS
+    setTimeout(showNext, 5000);
+
+  }
+
+
+  // PLAY VIDEO
+  else {
+
+    screen.innerHTML = `
+      <div style="
+        width:100%;
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#000;
+      ">
+
+        <video id="surpriseVideo"
+          autoplay
+          muted
+          playsinline
+          controls
+          preload="auto"
+          style="
+            width:95%;
+            max-width:1200px;
+            max-height:90vh;
+            object-fit:contain;
+            border-radius:20px;
+          ">
+
+          <source src="./${item.src}" type="video/mp4">
+
+        </video>
+
+      </div>
+    `;
+
+    const video = document.getElementById("surpriseVideo");
+
+    // WHEN VIDEO ENDS, PLAY NEXT ITEM
+    video.onended = function() {
+      showNext();
+    };
+
+    // VIDEO ERROR MESSAGE
+    video.onerror = function() {
+      screen.innerHTML = `
+        <h2 style="color:white">
+          Video could not load!
+        </h2>
+        <p style="color:white">${item.src}</p>
+      `;
+    };
+
+    // START VIDEO
+    video.play().catch(function(error) {
+      video.controls = true;
+      console.log("Autoplay issue:", error);
+    });
+
+  }
+
 }
 
-function showVideo() {
-  document.querySelector(".screen").innerHTML = `
-    <video id="surpriseVideo"
-      autoplay muted playsinline
-      style="width:95%; max-height:85vh;
-      object-fit:contain; border-radius:20px;">
-      <source src="surprise.mp4" type="video/mp4">
-    </video>
-  `;
 
-  const video = document.getElementById("surpriseVideo");
-
-  video.onended = showPhoto;
-
-  video.play().catch(() => {
-    video.controls = true;
-  });
-}
-
+// START COUNTDOWN
 updateCountdown();
+
 setInterval(updateCountdown, 250);
 
 </script>
+
+
+
 </body>
 </html>
